@@ -173,7 +173,7 @@
 			<key>name</key>
 			<string>SpecialChar</string>
 			<key>scope</key>
-			<string>constant.character.escape, punctuation.section.interpolation, punctuation.definition.template-expression, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias, markup.heading punctuation.definition.heading, punctuation.definition.bold, punctuation.definition.italic, punctuation.definition.strikethrough, punctuation.definition.raw, punctuation.definition.list_item, punctuation.definition.list, punctuation.definition.blockquote</string>
+			<string>constant.character.escape, constant.other.placeholder, constant.other.format-spec, punctuation.section.interpolation, punctuation.definition.template-expression, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias, markup.heading punctuation.definition.heading, punctuation.definition.bold, punctuation.definition.italic, punctuation.definition.strikethrough, punctuation.definition.raw, punctuation.definition.list_item, punctuation.definition.list, punctuation.definition.blockquote</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -186,7 +186,7 @@
 			<key>name</key>
 			<string>String</string>
 			<key>scope</key>
-			<string>string, storage.type.string, source.rust constant.other.placeholder, markup.raw.inline, markup.raw.typst</string>
+			<string>string, storage.type.string, markup.raw.inline, markup.raw.typst</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
