@@ -19,7 +19,7 @@
 			<key>name</key>
 			<string>Keyword</string>
 			<key>scope</key>
-			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table</string>
+			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table, text.html entity.name.tag, source.css entity.name.tag</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -58,7 +58,7 @@
 			<key>name</key>
 			<string>Operator</string>
 			<key>scope</key>
-			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value</string>
+			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.css punctuation.separator.combinator</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -97,7 +97,7 @@
 			<key>name</key>
 			<string>DataType</string>
 			<key>scope</key>
-			<string>support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name</string>
+			<string>support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, source.css keyword.other.unit</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -175,7 +175,7 @@
 			<key>name</key>
 			<string>SpecialChar</string>
 			<key>scope</key>
-			<string>constant.character.escape, punctuation.section.interpolation, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias</string>
+			<string>constant.character.escape, punctuation.section.interpolation, punctuation.definition.template-expression, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -292,7 +292,7 @@
 			<key>name</key>
 			<string>Attribute</string>
 			<key>scope</key>
-			<string>entity.other.attribute-name, meta.annotation, meta.attribute, source.yaml entity.name.other.anchor, source.yaml variable.other.alias</string>
+			<string>entity.other.attribute-name, meta.annotation, meta.attribute, source.yaml entity.name.other.anchor, source.yaml variable.other.alias, source.css entity.other.pseudo-class, source.css entity.other.pseudo-element</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -331,7 +331,7 @@
 			<key>name</key>
 			<string>Variable</string>
 			<key>scope</key>
-			<string>source.shell variable.other.readwrite - variable.other.readwrite.assignment</string>
+			<string>source.shell variable.other.readwrite - variable.other.readwrite.assignment, source.css support.type.custom-property.name, source.css punctuation.definition.custom-property</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -344,7 +344,7 @@
 			<key>name</key>
 			<string>Normal</string>
 			<key>scope</key>
-			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar</string>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.ts keyword.operator.type.annotation, source.ts keyword.operator.optional, source.css punctuation.definition.entity, source.css support.type.property-name</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>

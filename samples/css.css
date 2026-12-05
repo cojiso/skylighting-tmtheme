@@ -1,0 +1,12 @@
+/* comment */
+@import url("base.css");
+:root { --accent: #e64173; }
+body, .main > p:first-child {
+  margin: 0 auto;
+  font-family: "Noto Sans JP", sans-serif;
+  color: var(--accent);
+  width: calc(100% - 2rem);
+}
+@media (max-width: 600px) {
+  #top::before { content: "x"; opacity: 0.5 !important; }
+}
