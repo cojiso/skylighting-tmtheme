@@ -95,7 +95,7 @@
 			<key>name</key>
 			<string>DataType</string>
 			<key>scope</key>
-			<string>support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, entity.name.impl, source.css keyword.other.unit</string>
+			<string>support.type, entity.name.type, entity.name.class, entity.name.struct, entity.name.trait, entity.name.enum, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, entity.name.impl, source.css keyword.other.unit</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -160,7 +160,7 @@
 			<key>name</key>
 			<string>Char</string>
 			<key>scope</key>
-			<string>constant.character</string>
+			<string>constant.character, source.rust string.quoted.single</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>

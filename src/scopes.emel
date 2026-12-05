@@ -34,10 +34,10 @@ pub const KIND_SCOPES: List[(String, String)] = [
   ),
   # JavaScript's `console` is a built-in object, not a type
   ("BuiltIn", "support.function.builtin, support.class.builtin, support.type.object.console"),
-  # C's syntax gives its types (`int`) the same scope as `typedef` and `struct`, so all of them are DataType: types are the more common case. SQL's column types (`INTEGER`) are types, and so is the table before the `.` of a column (`s` in `s.year`), as in Quarto 2. Struct names (Julia's `struct Point`) are types, and so are the classes a class extends or implements (`Iterable`) and the type of a Rust `impl` (`Point`). CSS's units (`px`) are types in Quarto 2 and Pandoc alike
+  # C's syntax gives its types (`int`) the same scope as `typedef` and `struct`, so all of them are DataType: types are the more common case. SQL's column types (`INTEGER`) are types, and so is the table before the `.` of a column (`s` in `s.year`), as in Quarto 2. Struct, trait and enum names (Julia's `struct Point`, Rust's `trait Shape` and `enum Color`) are types, and so are the classes a class extends or implements (`Iterable`) and the type of a Rust `impl` (`Point`). CSS's units (`px`) are types in Quarto 2 and Pandoc alike
   (
     "DataType",
-    "support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, entity.name.impl, source.css keyword.other.unit",
+    "support.type, entity.name.type, entity.name.class, entity.name.struct, entity.name.trait, entity.name.enum, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, entity.name.impl, source.css keyword.other.unit",
   ),
   # `storage.type.numeric` is a number suffix such as R's `L` in `0L`
   ("DecVal", "constant.numeric, storage.type.numeric"),
@@ -47,7 +47,8 @@ pub const KIND_SCOPES: List[(String, String)] = [
   ),
   ("Float", "constant.numeric.float"),
   ("Constant", "constant.language, constant.other, support.constant"),
-  ("Char", "constant.character"),
+  # A Rust character literal (`'c'`) is a Char, though its syntax scopes it as a string
+  ("Char", "constant.character, source.rust string.quoted.single"),
   # The delimiters of an interpolation (`${` and `}` in JavaScript and TypeScript, `{` and `}` in Python's f-strings, `${` and `}` of a shell expansion) and Python's conversion (`!r`) stand out from the string around them, as in Quarto 2. So do YAML's `&` of an anchor and `*` of an alias. The marks of Markdown and Typst markup (`#` of a heading, `**`, `` ` ``, list and quote marks, a code fence) are SpecialChar like the marks of an interpolation, as in Quarto 2. The placeholders of a format string (`%d` in C and Python, `{}` in Python and Rust) are substitutions, special characters in KDE's terms, though Typst's syntaxes scope them as constants and Quarto 2 leaves them in the string: they mark where a value goes, like the delimiters of an interpolation
   (
     "SpecialChar",
