@@ -1,5 +1,9 @@
 [tools]
 "github:emela-lang/emela" = "latest"
+# The yardsticks of `compare`. Their versions change how tokens are sorted, so they stay fixed and are raised on purpose, running `compare` again to see what changed
+typst = "0.15.1"
+pandoc = "3.14"
+"github:quarto-dev/q2" = "2.0.50"
 
 [env]
 EMELA_JS_HOST = "bun"
