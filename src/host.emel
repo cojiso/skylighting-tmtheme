@@ -1,0 +1,49 @@
+# Commands and HTML through Bun, for the compare command. The functions in `host.mjs` use Bun's APIs, so BunHost works only when Emela runs on Bun (`EMELA_JS_HOST=bun`).
+
+import Std.Array.{Array}
+
+@external(js, "./host.mjs", "run")
+suspend fn host_run(args: Array[String]) -> Array[String] uses { ProcessHost }
+
+@external(js, "./host.mjs", "segments")
+suspend fn host_segments(html: String) -> Array[Array[String]] uses { ProcessHost }
+
+## A command that ended with an exit code other than 0.
+pub error CommandFailed(command: String, code: String, stderr: String) derive Show
+
+## Runs commands.
+pub effect Shell {
+  ## The standard output of the command `args`: the program, then its arguments.
+  suspend fn run(args: List[String]) -> String fails CommandFailed
+}
+
+## Reads the code in an HTML page.
+pub effect Markup {
+  ## The text of the `<code>` element in `html`, in pieces, each with the label of the innermost `<span>` around it that has one: its class, or the colour of its style. Plain text has the label `""`.
+  suspend fn code_segments(html: String) -> List[(String, String)]
+}
+
+## Shell and Markup on Bun.
+pub handler BunHost: Shell + Markup {
+  suspend fn run(args, resume) {
+    result = host_run(Array.from_list(args)).to_list()
+    result match {
+      [code, out, err] -> if code == "0" {
+        resume(out)
+      } else {
+        fail CommandFailed(command: args.join(" "), code:, stderr: err)
+      }
+      _ -> panic("run returned #{Int.to_string(result.length())} values instead of 3")
+    }
+  }
+
+  suspend fn code_segments(html, resume) {
+    pieces = host_segments(html).to_list().map(|piece| {
+      piece.to_list() match {
+        [text, label] -> (text, label)
+        _             -> panic("segments returned a piece that is not a pair")
+      }
+    })
+    resume(pieces)
+  }
+}
