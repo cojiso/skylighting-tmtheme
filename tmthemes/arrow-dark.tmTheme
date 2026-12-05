@@ -173,7 +173,7 @@
 			<key>name</key>
 			<string>SpecialChar</string>
 			<key>scope</key>
-			<string>constant.character.escape, punctuation.section.interpolation, punctuation.definition.template-expression, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias</string>
+			<string>constant.character.escape, punctuation.section.interpolation, punctuation.definition.template-expression, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias, markup.heading punctuation.definition.heading, punctuation.definition.bold, punctuation.definition.italic, punctuation.definition.strikethrough, punctuation.definition.raw, punctuation.definition.list_item, punctuation.definition.list, punctuation.definition.blockquote</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -186,7 +186,7 @@
 			<key>name</key>
 			<string>String</string>
 			<key>scope</key>
-			<string>string, storage.type.string, source.rust constant.other.placeholder</string>
+			<string>string, storage.type.string, source.rust constant.other.placeholder, markup.raw.inline, markup.raw.typst</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -290,7 +290,7 @@
 			<key>name</key>
 			<string>Attribute</string>
 			<key>scope</key>
-			<string>entity.other.attribute-name, meta.annotation, meta.attribute, source.yaml entity.name.other.anchor, source.yaml variable.other.alias, source.css entity.other.pseudo-class, source.css entity.other.pseudo-element</string>
+			<string>entity.other.attribute-name, meta.annotation, meta.attribute, source.yaml entity.name.other.anchor, source.yaml variable.other.alias, source.css entity.other.pseudo-class, source.css entity.other.pseudo-element, constant.other.language-name, entity.name.label, markup.other.reference</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -342,13 +342,65 @@
 			<key>name</key>
 			<string>Normal</string>
 			<key>scope</key>
-			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key</string>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key, punctuation.definition.link, punctuation.definition.metadata</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
 				<string>#f8f8f2</string>
 				<key>fontStyle</key>
 				<string></string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Function</string>
+			<key>scope</key>
+			<string>markup.heading</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#ffa07a</string>
+				<key>fontStyle</key>
+				<string>bold</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Normal</string>
+			<key>scope</key>
+			<string>markup.bold</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#f8f8f2</string>
+				<key>fontStyle</key>
+				<string>bold</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Normal</string>
+			<key>scope</key>
+			<string>markup.italic</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#f8f8f2</string>
+				<key>fontStyle</key>
+				<string>italic</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Function</string>
+			<key>scope</key>
+			<string>markup.underline.link, meta.link.inline</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#ffa07a</string>
+				<key>fontStyle</key>
+				<string>underline</string>
 			</dict>
 		</dict>
 	</array>

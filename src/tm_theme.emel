@@ -1,7 +1,7 @@
 # Writes a Skylighting theme as a TextMate theme (`.tmTheme`, an XML property list).
 
 import Plist.{Value, Text, Dict, Array}
-import Scopes.{KIND_SCOPES}
+import Scopes.{KIND_SCOPES, STYLED_SCOPES}
 import Theme.{Theme, Style}
 
 ## The tmTheme of `theme`, named `name`.
@@ -15,15 +15,27 @@ pub fn write(theme: Theme, name: String) -> String {
       ("background", theme.background_color.map(|c| Text(hex(c)))),
     ],
   )
-  rules = KIND_SCOPES.map(|(kind, scope)| rule(theme.styles.get(kind), kind, scope, plain))
+  rules = KIND_SCOPES.map(|(kind, scope)| rule(theme.styles.get(kind), kind, scope, plain, []))
+  styled = STYLED_SCOPES.map(|(kind, scope, extra)| {
+    rule(theme.styles.get(kind), kind, scope, plain, extra.split(" "))
+  })
+  all = List.append(rules, styled)
   Plist.write(
-    Dict([("name", Text(name)), ("settings", Array([Dict([("settings", global)]), ..rules]))]),
+    Dict([("name", Text(name)), ("settings", Array([Dict([("settings", global)]), ..all]))]),
   )
 }
 
-fn rule(style: Option[Style], kind: String, scope: String, plain: String) -> Value {
+# A rule giving `scope` the look of `kind`, with the font styles in `extra` added to the kind's.
+fn rule(
+  style: Option[Style],
+  kind: String,
+  scope: String,
+  plain: String,
+  extra: List[String],
+) -> Value {
   color = style.and_then(|s| s.color).or(plain)
-  font_style = style.map(font_style).or("")
+  words = style.map(style_words).or([])
+  font_style = List.append(words, extra.filter(|w| !words.any(|x| x == w))).join(" ")
   Dict(
     [
       ("name", Text(kind)),
@@ -33,11 +45,10 @@ fn rule(style: Option[Style], kind: String, scope: String, plain: String) -> Val
   )
 }
 
-# The tmTheme `fontStyle`: the words for the flags that are set, separated by spaces.
-fn font_style(style: Style) -> String {
+# The words of the tmTheme `fontStyle` for the flags that are set.
+fn style_words(style: Style) -> List[String] {
   [("bold", style.bold), ("italic", style.italic), ("underline", style.underline)]
     |> List.filter_map(|(word, on)| if on { Some(word) } else { None })
-    |> List.join(" ")
 }
 
 # Colours are written in lowercase.
