@@ -53,14 +53,45 @@ pub type Difference(text: String, typst: String, pandoc: String)
 ## The rendered text of a sample is not the same in Typst and Pandoc, so the kinds cannot be lined up.
 pub error TextsDiffer(file: String) derive Show
 
-## Compares every sample in `dir` (relative to the project root) and prints the differences. A sample's language is its file name up to the first `.` (`python.py`), which both Typst and Pandoc must know by that name.
-pub fn run(dir: String) {
+## How a kind looks in a theme: its colour, and its font style. A colour of `None` is the page's text colour.
+type Look(color: Option[String], bold: Bool, italic: Bool, underline: Bool) derive Eq
+
+## Compares every sample in `dir` (relative to the project root) and prints the differences. A sample's language is its file name up to the first `.` (`python.py`), which both Typst and Pandoc must know by that name. With a theme, only the differences that make the code look different in it are printed, with how each kind looks.
+pub fn run(dir: String, theme: Option[Theme]) {
   fs <- FileSystem
   out <- Stdout
   fs.create_directory(WORK)
   fs.write_text("#{WORK}/debug.tmTheme", TmTheme.write(debug_theme(), "debug"))
   results = fs.list_directory(dir).map(|file| (file, compare_file(dir, file)))
-  report(results).each(out.print_line)
+  visible = theme match {
+    Some(t) -> results.map(|(file, diffs)| {
+      (file, diffs.filter(|d| look(t, d.typst) != look(t, d.pandoc)))
+    })
+    None -> results
+  }
+  report(visible, theme).each(out.print_line)
+}
+
+# How `kind` looks in `theme`. In both Typst (through the tmTheme) and Pandoc, a kind the theme gives no colour shows in the plain colour, and a kind it leaves out has no font style.
+fn look(theme: Theme, kind: String) -> Look {
+  style = theme.styles.get(kind)
+  color = style.and_then(|s| s.color) match {
+    Some(c) -> Some(c)
+    None    -> theme.plain_color()
+  }
+  Look(
+    color: color.map(|c| c.to_ascii_lowercase()),
+    bold: style.map(|s| s.bold).or(False),
+    italic: style.map(|s| s.italic).or(False),
+    underline: style.map(|s| s.underline).or(False),
+  )
+}
+
+# A look in words: `#ad0000 bold`.
+fn describe(look: Look) -> String {
+  styles = [(look.bold, "bold"), (look.italic, "italic"), (look.underline, "underline")]
+    |> List.filter_map(|(on, word)| if on { Some(word) } else { None })
+  [look.color.or("text colour"), ..styles].join(" ")
 }
 
 # The differences in one sample.
@@ -156,11 +187,24 @@ fn debug_theme() -> Theme {
 }
 
 # The lines of the report: the differences of each sample, then how often each pair of kinds differs over all samples, the most frequent first.
-fn report(results: List[(String, List[Difference])]) -> List[String] {
+fn report(results: List[(String, List[Difference])], theme: Option[Theme]) -> List[String] {
+  # The two kinds, with how each looks when there is a theme
+  fn kinds(typst: String, pandoc: String) -> String {
+    theme match {
+      Some(
+        t,
+      ) -> "Typst #{typst} (#{describe(look(t, typst))}) / Pandoc #{pandoc} (#{describe(look(t, pandoc))})"
+      None -> "Typst #{typst} / Pandoc #{pandoc}"
+    }
+  }
+  heading = theme match {
+    Some(_) -> ["Only the differences that look different in the theme.", ""]
+    None    -> []
+  }
   per_file = results.flat_map(|(file, diffs)| {
     [
       ["#{file}: #{Int.to_string(diffs.length())} differences"],
-      diffs.map(|d| "  Typst #{d.typst} / Pandoc #{d.pandoc}: #{shown(d.text)}"),
+      diffs.map(|d| "  #{kinds(d.typst, d.pandoc)}: #{shown(d.text)}"),
       [""],
     ]
       |> List.flatten
@@ -170,8 +214,8 @@ fn report(results: List[(String, List[Difference])]) -> List[String] {
   })
   summary = counts.to_list()
     |> List.sort_by(|(_, a), (_, b)| Ord.compare(b, a))
-    |> List.map(|((t, p), n)| "  Typst #{t} / Pandoc #{p}: #{Int.to_string(n)}")
-  List.flatten([per_file, ["All samples:"], summary])
+    |> List.map(|((t, p), n)| "  #{kinds(t, p)}: #{Int.to_string(n)}")
+  List.flatten([heading, per_file, ["All samples:"], summary])
 }
 
 # A stretch of code on one line, in quotes, with line breaks shown as `⏎`.

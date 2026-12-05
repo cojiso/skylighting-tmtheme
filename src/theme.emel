@@ -28,6 +28,14 @@ pub fn parse(text: String) -> Theme fails SyntaxError | DecodeError {
   )
 }
 
+## The colour of plain code: the theme's text colour, or else the colour of Normal. `None` when the theme has neither, and plain code shows in the page's text colour.
+pub fn plain_color(theme: Theme) -> Option[String] {
+  theme.text_color match {
+    Some(c) -> Some(c)
+    None    -> theme.styles.get("Normal").and_then(|s| s.color)
+  }
+}
+
 fn style(value: Dynamic) -> Style fails DecodeError {
   Style(
     color: color(value, "text-color"),

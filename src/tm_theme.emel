@@ -6,11 +6,7 @@ import Theme.{Theme, Style}
 
 ## The tmTheme of `theme`, named `name`.
 pub fn write(theme: Theme, name: String) -> String {
-  normal = theme.styles.get("Normal").and_then(|s| s.color)
-  foreground = theme.text_color match {
-    Some(c) -> Some(c)
-    None    -> normal
-  }
+  foreground = theme.plain_color()
   # In Pandoc, a kind the theme gives no colour, or leaves out, shows in the plain text colour, or in the page's text colour when the theme has none. Every kind gets a rule with a colour: without a rule, a broader rule colours the kind (Function's `support.function` for Python's `print`), and a rule without a colour takes the colour of the enclosing scope. When the theme has no plain colour, the rule says black: Typst leaves a token whose colour is the theme's default foreground, black when the theme names none, in the colour of the surrounding text, so the kind shows in the page's colour as in Pandoc
   plain = foreground.or("#000000")
   global = present(
