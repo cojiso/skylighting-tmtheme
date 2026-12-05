@@ -17,7 +17,7 @@
 			<key>name</key>
 			<string>Keyword</string>
 			<key>scope</key>
-			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table, text.html entity.name.tag, source.css entity.name.tag, source.lua keyword.operator.logical</string>
+			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table, text.html entity.name.tag, text.xml entity.name.tag, source.ini entity.section, source.ini punctuation.definition.section, source.dockerfile keyword.operator, source.css entity.name.tag, source.lua keyword.operator.logical</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -56,7 +56,7 @@
 			<key>name</key>
 			<string>Operator</string>
 			<key>scope</key>
-			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.css punctuation.separator.combinator, source.lua punctuation.separator.key-value, punctuation.terminator, punctuation.separator - punctuation.separator.decimal - constant.other.timestamp</string>
+			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.ini punctuation.definition.equals, source.css punctuation.separator.combinator, source.lua punctuation.separator.key-value, punctuation.terminator - punctuation.terminator.entity, punctuation.separator - punctuation.separator.decimal - constant.other.timestamp</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -342,7 +342,7 @@
 			<key>name</key>
 			<string>Normal</string>
 			<key>scope</key>
-			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key, punctuation.definition.link, punctuation.definition.metadata</string>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key, punctuation.definition.link, punctuation.definition.metadata, source.ini keyword, source.dockerfile invalid</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
