@@ -1,0 +1,16 @@
+# comment
+[package]
+name = "example"
+version = "0.2.0"
+exclude = ["scripts", 'node_modules']
+enabled = true
+ratio = 0.5
+count = 10
+date = 1979-05-27T07:32:00Z
+
+[template]
+path = "template"
+
+[[bin]]
+name = "a"
+inline = { x = 1, y = 2 }

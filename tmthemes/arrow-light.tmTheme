@@ -19,7 +19,7 @@
 			<key>name</key>
 			<string>Keyword</string>
 			<key>scope</key>
-			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical</string>
+			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -58,7 +58,7 @@
 			<key>name</key>
 			<string>Operator</string>
 			<key>scope</key>
-			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable</string>
+			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -175,7 +175,7 @@
 			<key>name</key>
 			<string>SpecialChar</string>
 			<key>scope</key>
-			<string>constant.character.escape, punctuation.section.interpolation, storage.modifier.conversion, source.shell punctuation.section.expansion</string>
+			<string>constant.character.escape, punctuation.section.interpolation, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -292,7 +292,7 @@
 			<key>name</key>
 			<string>Attribute</string>
 			<key>scope</key>
-			<string>entity.other.attribute-name, meta.annotation, meta.attribute</string>
+			<string>entity.other.attribute-name, meta.annotation, meta.attribute, source.yaml entity.name.other.anchor, source.yaml variable.other.alias</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -344,7 +344,7 @@
 			<key>name</key>
 			<string>Normal</string>
 			<key>scope</key>
-			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function</string>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>

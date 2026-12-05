@@ -10,10 +10,10 @@
 
 ## Each kind with its scope selector, in the order the rules are written into a tmTheme.
 pub const KIND_SCOPES: List[(String, String)] = [
-  # Sublime syntaxes give declaration keywords (`def`, `function`, `const`) and some types (`int` in C) the same scope, `storage.type`; it goes with the keywords, the more common case. SQL's word operators (`AS`, `AND`, `LIKE`, `NOT`) are keywords, as in Quarto 2 and Pandoc
+  # Sublime syntaxes give declaration keywords (`def`, `function`, `const`) and some types (`int` in C) the same scope, `storage.type`; it goes with the keywords, the more common case. SQL's word operators (`AS`, `AND`, `LIKE`, `NOT`) are keywords, as in Quarto 2 and Pandoc. A TOML table's header (`[package]`) marks where a section starts, so it is a keyword, as in Pandoc; its keys stay plain like YAML's
   (
     "Keyword",
-    "keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical",
+    "keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table",
   ),
   ("ControlFlow", "keyword.control"),
   # Quarto 2 has no kind for imports and shows them as keywords; the table keeps Skylighting's Import, which every language uses alike. Julia's `using` and `import` cannot be told from its `return` and `end`, so they stay keywords
@@ -21,10 +21,10 @@ pub const KIND_SCOPES: List[(String, String)] = [
     "Import",
     "keyword.control.import, keyword.control.import-export, keyword.control.from, keyword.other.import",
   ),
-  # `keyword.accessor` is R's `$`, an operator in Quarto 2 too. The `.` of member access (`punctuation.accessor`) is punctuation, so it stays plain. Python's `->` is an operator; the `:` of a parameter's annotation is punctuation. The shell's `$` of an expansion is an operator, as in Quarto 2
+  # `keyword.accessor` is R's `$`, an operator in Quarto 2 too. The `.` of member access (`punctuation.accessor`) is punctuation, so it stays plain. Python's `->` is an operator; the `:` of a parameter's annotation is punctuation. The shell's `$` of an expansion is an operator, as in Quarto 2. TOML's `=` is an operator in Quarto 2 and Pandoc alike
   (
     "Operator",
-    "keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable",
+    "keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value",
   ),
   # Sublime syntaxes give built-in functions `support.function` in many languages, but Skylighting calls them Function in some (R's `sum`) and BuiltIn in others (the shell's `echo`). Quarto 2 calls them functions, so they go with Function, and so do the shell's commands. JavaScript's built-in methods (`JSON.parse`) are functions in Quarto 2 and Pandoc alike; the more specific `support.function.builtin` elsewhere (Python's `print`) goes with BuiltIn. A Julia macro (`@time`) is a function in Quarto 2, its `@` included
   (
@@ -47,10 +47,10 @@ pub const KIND_SCOPES: List[(String, String)] = [
   ("Float", "constant.numeric.float"),
   ("Constant", "constant.language, constant.other, support.constant"),
   ("Char", "constant.character"),
-  # The delimiters of an interpolation (`${` and `}` in JavaScript, `{` and `}` in Python's f-strings, `${` and `}` of a shell expansion) and Python's conversion (`!r`) stand out from the string around them, as in Quarto 2
+  # The delimiters of an interpolation (`${` and `}` in JavaScript, `{` and `}` in Python's f-strings, `${` and `}` of a shell expansion) and Python's conversion (`!r`) stand out from the string around them, as in Quarto 2. So do YAML's `&` of an anchor and `*` of an alias
   (
     "SpecialChar",
-    "constant.character.escape, punctuation.section.interpolation, storage.modifier.conversion, source.shell punctuation.section.expansion",
+    "constant.character.escape, punctuation.section.interpolation, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias",
   ),
   # `storage.type.string` is a string prefix such as Python's `f`
   ("String", "string, storage.type.string"),
@@ -68,14 +68,18 @@ pub const KIND_SCOPES: List[(String, String)] = [
   ("Annotation", "keyword.other.documentation, comment keyword"),
   ("CommentVar", "comment variable"),
   ("Preprocessor", "meta.preprocessor, keyword.control.directive"),
-  ("Attribute", "entity.other.attribute-name, meta.annotation, meta.attribute"),
+  # The name of a YAML anchor or alias (`base` in `&base`) is a label in Quarto 2
+  (
+    "Attribute",
+    "entity.other.attribute-name, meta.annotation, meta.attribute, source.yaml entity.name.other.anchor, source.yaml variable.other.alias",
+  ),
   ("Extension", "keyword.other.extension"),
   ("Error", "invalid"),
   # A name expanded in the shell (`$name`, inside a string too), but not the name an assignment sets
   ("Variable", "source.shell variable.other.readwrite - variable.other.readwrite.assignment"),
-  # Plain text where a broader rule would colour it: the shell's unquoted words in an assignment (`/bin:`), and its `=` (not a redirection such as `>`), `*` and `;`, which are punctuation in Quarto 2. SQL's column after a table (`year` in `s.year`) is plain, as in Quarto 2 and Pandoc. SQL's syntax gives the name after `CREATE TABLE` the scope of a function name; it is plain, like the table's name everywhere else in the query, though a name after `CREATE FUNCTION` turns plain too
+  # Plain text where a broader rule would colour it: the shell's unquoted words in an assignment (`/bin:`), and its `=` (not a redirection such as `>`), `*` and `;`, which are punctuation in Quarto 2. SQL's column after a table (`year` in `s.year`) is plain, as in Quarto 2 and Pandoc. SQL's syntax gives the name after `CREATE TABLE` the scope of a function name; it is plain, like the table's name everywhere else in the query, though a name after `CREATE FUNCTION` turns plain too. A YAML key is a property, which Quarto 2 colours as a name, and names are plain; so is YAML's `|` of a block scalar
   (
     "Normal",
-    "source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function",
+    "source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar",
   ),
 ]

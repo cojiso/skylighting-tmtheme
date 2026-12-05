@@ -1,0 +1,19 @@
+# comment
+title: "Slides"
+date: 2024-12-05
+format:
+  html:
+    toc: true
+    fontsize: 20pt
+authors:
+  - name: Alice
+    affiliations: [Univ, Lab]
+  - name: Bob
+count: 3
+ratio: 0.5
+empty: null
+anchor: &base {a: 1}
+ref: *base
+multi: |
+  line one
+  line two
