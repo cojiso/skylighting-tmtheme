@@ -115,13 +115,22 @@ const CAPTURE_KINDS: List[(String, String)] = [
   ("error", "Error"),
 ]
 
-## The kind of an HTML class that Quarto 2 writes (`hl-function-builtin` is the capture `function.builtin`). A class that is not a capture, or a capture without a rule, is Normal.
-pub fn kind(class: String) -> String {
+## How Quarto 2 colours a token with an HTML class it writes (`hl-function-builtin` is the capture `function.builtin`).
+pub enum Coloring {
+  ## The capture has a CSS rule and takes this kind's colour. A class that is not a capture is Normal.
+  Ruled(String)
+  ## The capture has no CSS rule, so the token shows in the plain colour, though the capture-to-kind table gives it this kind: Quarto 2 means the kind but leaves out the rule.
+  Unruled(String)
+}
+
+## How Quarto 2 colours a token with `class`.
+pub fn coloring(class: String) -> Coloring {
   if !class.starts_with("hl-") {
-    "Normal"
+    Ruled("Normal")
   } else {
     capture = class.split("-").drop(1).join(".")
-    if COVERED.any(|c| c == capture) { kind_of_capture(capture) } else { "Normal" }
+    kind = kind_of_capture(capture)
+    if COVERED.any(|c| c == capture) || kind == "Normal" { Ruled(kind) } else { Unruled(kind) }
   }
 }
 

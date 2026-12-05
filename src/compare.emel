@@ -6,7 +6,7 @@ import Std.FileSystem.{FileSystem}
 import Std.Map.{Map}
 import Std.Process.{Stdout}
 import Host.{Shell, Markup}
-import QuartoCaptures
+import QuartoCaptures.{Ruled, Unruled}
 import Scopes.{KIND_SCOPES}
 import Theme.{Theme, Style}
 import TmTheme
@@ -104,7 +104,7 @@ fn name(reference: Reference) -> String {
 
 # How `kind` looks in `theme`. In Typst (through the tmTheme), Pandoc and Quarto 2 alike, a kind the theme gives no colour shows in the plain colour, and a kind it leaves out has no font style.
 fn look(theme: Theme, kind: String) -> Look {
-  style = theme.styles.get(kind)
+  style = theme.styles.get(intended(kind))
   color = style.and_then(|s| s.color) match {
     Some(c) -> Some(c)
     None    -> theme.plain_color()
@@ -192,12 +192,23 @@ fn typst_kind(label: String) -> String {
   if label == "" { "Normal" } else { COLOR_KINDS.get(label).or("?#{label}") }
 }
 
-# The kind of a label in the reference's HTML. `?` marks a Pandoc class Skylighting does not use.
+# The kind of a label in the reference's HTML. `?` marks a Pandoc class Skylighting does not use. A Quarto 2 capture without a CSS rule, which shows in the plain colour, is taken as the kind it means, marked with UNRULED, so that the rules Quarto 2 leaves out do not count as differences.
 fn reference_kind(reference: Reference, label: String) -> String {
   reference match {
-    Pandoc  -> if label == "" { "Normal" } else { CLASS_KINDS.get(label).or("?#{label}") }
-    Quarto2 -> QuartoCaptures.kind(label)
+    Pandoc -> if label == "" { "Normal" } else { CLASS_KINDS.get(label).or("?#{label}") }
+    Quarto2 -> QuartoCaptures.coloring(label) match {
+      Ruled(kind)   -> kind
+      Unruled(kind) -> "#{kind}#{UNRULED}"
+    }
   }
+}
+
+## Marks a kind that Quarto 2 means but writes no CSS rule for.
+const UNRULED: String = " (no CSS rule)"
+
+# A kind without the UNRULED mark.
+fn intended(kind: String) -> String {
+  kind.split(UNRULED).head().or(kind)
 }
 
 const COLOR_KINDS: Map[String, String] = Map.from_list(
@@ -217,7 +228,7 @@ fn differences(typst: List[(String, String)], theirs: List[(String, String)]) ->
       _ -> [Difference(text: c, typst: t, reference: r), ..acc]
     }
   })
-  stretches.reverse().filter(|d| d.typst != d.reference && d.text.trim() != "")
+  stretches.reverse().filter(|d| d.typst != intended(d.reference) && d.text.trim() != "")
 }
 
 # The colour that the debug theme gives the kind at `index` in KIND_SCOPES: `#010001` for the first.
