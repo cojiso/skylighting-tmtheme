@@ -16,7 +16,7 @@ pub const KIND_SCOPES: List[(String, String)] = [
     "keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table, text.html entity.name.tag, text.xml entity.name.tag, source.ini entity.section, source.ini punctuation.definition.section, source.dockerfile keyword.operator, source.css entity.name.tag, source.lua keyword.operator.logical",
   ),
   ("ControlFlow", "keyword.control"),
-  # Quarto 2 has no kind for imports and shows them as keywords; the table keeps Skylighting's Import, which every language uses alike. Julia's `using` and `import` cannot be told from its `return` and `end`, so they stay keywords
+  # Quarto 2 has no kind for imports and shows them as keywords; the table keeps Skylighting's Import, which every language uses alike. C's `#include` is an import too, as KDE defines Import ("import, include, require of modules"), although KDE's C syntax, and so Pandoc, shows it as a preprocessor statement like `#define`. Julia's `using` and `import` cannot be told from its `return` and `end`, so they stay keywords
   (
     "Import",
     "keyword.control.import, keyword.control.import-export, keyword.control.from, keyword.other.import",
