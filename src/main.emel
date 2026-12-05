@@ -17,6 +17,8 @@ import TmTheme
 
 const USAGE: String = "usage: skylighting-tmtheme <file.theme> [name]\n       skylighting-tmtheme compare [--against quarto2|pandoc] [--theme <file.theme>] [dir]"
 
+const HELP: String = "skylighting-tmtheme: turns a Skylighting theme into a TextMate theme.\n\n#{USAGE}\n\n  <file.theme>  Writes the tmTheme of a Skylighting theme to standard output.\n  [name]        Names the tmTheme. Defaults to the file name without .theme.\n\n  compare       Compares the kind-to-scope table with Quarto 2 or Pandoc, using\n                the samples in dir (samples by default). Needs Bun, typst, and\n                q2 or pandoc.\n  --against     The reference: quarto2 (default) or pandoc.\n  --theme       Lists only the differences that look different in this theme.\n\n  -h, --help    Shows this help."
+
 ## The options of the compare command.
 type CompareOptions(dir: String, against: Reference, theme: Option[String])
 
@@ -27,6 +29,14 @@ fn main() {
     err <- Stderr
     fs <- FileSystem
     args.list() match {
+      ["--help"] -> {
+        out.print_line(HELP)
+        EXIT_SUCCESS
+      }
+      ["-h"] -> {
+        out.print_line(HELP)
+        EXIT_SUCCESS
+      }
       ["compare", ..rest] -> {
         compare_options(rest, CompareOptions(dir: "samples", against: Quarto2, theme: None)) match {
           Some(options) -> {
