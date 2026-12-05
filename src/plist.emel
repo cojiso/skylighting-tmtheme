@@ -1,0 +1,49 @@
+# Writes an XML property list, the format of a tmTheme, in the layout that Apple's tools and TextMate write: one element a line, indented with tabs.
+
+## The values a tmTheme uses.
+pub enum Value {
+  Text(String)
+  Dict(List[(String, Value)])
+  Array(List[Value])
+}
+
+## The property list document of `root`, ending with a newline.
+pub fn write(root: Value) -> String {
+  lines = List.flatten(
+    [
+      [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+        "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">",
+        "<plist version=\"1.0\">",
+      ],
+      element(root, ""),
+      ["</plist>", ""],
+    ],
+  )
+  lines.join("\n")
+}
+
+# The lines of `value`, each starting with `indent`. The top-level element is not indented under `<plist>`, as Apple's tools write it.
+fn element(value: Value, indent: String) -> List[String] {
+  inner = "#{indent}\t"
+  value match {
+    Text(text) -> ["#{indent}<string>#{escape_text(text)}</string>"]
+    Dict(entries) -> List.flatten(
+      [
+        ["#{indent}<dict>"],
+        entries.flat_map(
+          |(key, v)| [["#{inner}<key>#{escape_text(key)}</key>"], element(v, inner)]
+            |> List.flatten,
+        ),
+        ["#{indent}</dict>"],
+      ],
+    )
+    Array(items) -> List.flatten(
+      [["#{indent}<array>"], items.flat_map(|v| element(v, inner)), ["#{indent}</array>"]],
+    )
+  }
+}
+
+fn escape_text(text: String) -> String {
+  text.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
+}

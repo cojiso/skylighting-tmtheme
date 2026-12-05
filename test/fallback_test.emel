@@ -3,8 +3,9 @@
 import Theme
 import TmTheme
 
+# The tmTheme without its line breaks and indents, so that an entry can be looked for on one line.
 fn convert(json: String) {
-  TmTheme.write(Theme.parse(json), "t")
+  TmTheme.write(Theme.parse(json), "t").split("\n").join("").split("\t").join("")
 }
 
 @test

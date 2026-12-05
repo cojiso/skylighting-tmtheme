@@ -1,4 +1,4 @@
-# The bundled themes convert to the tmThemes in `test/golden/`. Run `emela test` from the project root.
+# The tmThemes in `tmthemes/` are what the bundled themes convert to, so a change to the conversion shows up as a failing test until they are written again. Run `emela test` from the project root.
 
 import Std.FileSystem.{FileSystem}
 import Std.Process.{Process}
@@ -9,7 +9,7 @@ fn converts_to_golden(name: String) {
   with Process {
     fs <- FileSystem
     converted = TmTheme.write(Theme.parse(fs.read_text("themes/#{name}.theme")), name)
-    assert converted == fs.read_text("test/golden/#{name}.tmTheme")
+    assert converted == fs.read_text("tmthemes/#{name}.tmTheme")
   }
 }
 
