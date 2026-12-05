@@ -10,10 +10,10 @@
 
 ## Each kind with its scope selector, in the order the rules are written into a tmTheme.
 pub const KIND_SCOPES: List[(String, String)] = [
-  # Sublime syntaxes give declaration keywords (`def`, `function`, `const`) and some types (`int` in C) the same scope, `storage.type`; it goes with the keywords, the more common case. SQL's word operators (`AS`, `AND`, `LIKE`, `NOT`) are keywords, as in Quarto 2 and Pandoc. A TOML table's header (`[package]`) marks where a section starts, so it is a keyword, as in Pandoc; its keys stay plain like YAML's. Tag names in HTML (`h1`) and CSS (`body`) are keywords, as in Quarto 2; Pandoc agrees for HTML
+  # Sublime syntaxes give declaration keywords (`def`, `function`, `const`) and some types (`int` in C) the same scope, `storage.type`; it goes with the keywords, the more common case. SQL's word operators (`AS`, `AND`, `LIKE`, `NOT`) are keywords, as in Quarto 2 and Pandoc. A TOML table's header (`[package]`) marks where a section starts, so it is a keyword, as in Pandoc; its keys stay plain like YAML's. Tag names in HTML (`h1`) and CSS (`body`) are keywords, as in Quarto 2; Pandoc agrees for HTML. Lua's `not`, `and` and `or` are keywords like Python's, as in Quarto 2 and Pandoc. Rust's syntax gives its primitive types (`i32`, `str`) and `Self` the same scope as `let`, so they stay keywords: `let` is too common to turn red
   (
     "Keyword",
-    "keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table, text.html entity.name.tag, source.css entity.name.tag",
+    "keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical, source.toml entity.name.table, source.toml punctuation.definition.table, text.html entity.name.tag, source.css entity.name.tag, source.lua keyword.operator.logical",
   ),
   ("ControlFlow", "keyword.control"),
   # Quarto 2 has no kind for imports and shows them as keywords; the table keeps Skylighting's Import, which every language uses alike. Julia's `using` and `import` cannot be told from its `return` and `end`, so they stay keywords
@@ -21,22 +21,22 @@ pub const KIND_SCOPES: List[(String, String)] = [
     "Import",
     "keyword.control.import, keyword.control.import-export, keyword.control.from, keyword.other.import",
   ),
-  # `keyword.accessor` is R's `$`, an operator in Quarto 2 too. The `.` of member access (`punctuation.accessor`) is punctuation, so it stays plain. Python's `->` is an operator; the `:` of a parameter's annotation is punctuation. The shell's `$` of an expansion is an operator, as in Quarto 2. TOML's `=` is an operator in Quarto 2 and Pandoc alike, and so is CSS's combinator (`>`)
+  # `keyword.accessor` is R's `$`, an operator in Quarto 2 too. The `.` of member access (`punctuation.accessor`) is punctuation, so it stays plain. Python's `->` is an operator; the `:` of a parameter's annotation is punctuation. The shell's `$` of an expansion is an operator, as in Quarto 2. TOML's `=` is an operator in Quarto 2 and Pandoc alike, and so is CSS's combinator (`>`) and the `=` of a Lua table's field
   (
     "Operator",
-    "keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.css punctuation.separator.combinator",
+    "keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.css punctuation.separator.combinator, source.lua punctuation.separator.key-value",
   ),
-  # Sublime syntaxes give built-in functions `support.function` in many languages, but Skylighting calls them Function in some (R's `sum`) and BuiltIn in others (the shell's `echo`). Quarto 2 calls them functions, so they go with Function, and so do the shell's commands. JavaScript's built-in methods (`JSON.parse`) are functions in Quarto 2 and Pandoc alike; the more specific `support.function.builtin` elsewhere (Python's `print`) goes with BuiltIn. A Julia macro (`@time`) is a function in Quarto 2, its `@` included
+  # Sublime syntaxes give built-in functions `support.function` in many languages, but Skylighting calls them Function in some (R's `sum`) and BuiltIn in others (the shell's `echo`). Quarto 2 calls them functions, so they go with Function, and so do the shell's commands. JavaScript's built-in methods (`JSON.parse`) are functions in Quarto 2 and Pandoc alike; the more specific `support.function.builtin` elsewhere (Python's `print`) goes with BuiltIn. A Julia macro (`@time`) is a function in Quarto 2, its `@` included, and so is a Rust macro (`println!`)
   (
     "Function",
-    "entity.name.function, variable.function, support.function, source.js support.function.builtin, source.julia punctuation.definition.macro",
+    "entity.name.function, variable.function, support.function, source.js support.function.builtin, source.julia punctuation.definition.macro, support.macro",
   ),
   # JavaScript's `console` is a built-in object, not a type
   ("BuiltIn", "support.function.builtin, support.class.builtin, support.type.object.console"),
-  # C's syntax gives its types (`int`) the same scope as `typedef` and `struct`, so all of them are DataType: types are the more common case. SQL's column types (`INTEGER`) are types, and so is the table before the `.` of a column (`s` in `s.year`), as in Quarto 2. Struct names (Julia's `struct Point`) are types, and so are the classes a class extends or implements (`Iterable`). CSS's units (`px`) are types in Quarto 2 and Pandoc alike
+  # C's syntax gives its types (`int`) the same scope as `typedef` and `struct`, so all of them are DataType: types are the more common case. SQL's column types (`INTEGER`) are types, and so is the table before the `.` of a column (`s` in `s.year`), as in Quarto 2. Struct names (Julia's `struct Point`) are types, and so are the classes a class extends or implements (`Iterable`) and the type of a Rust `impl` (`Point`). CSS's units (`px`) are types in Quarto 2 and Pandoc alike
   (
     "DataType",
-    "support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, source.css keyword.other.unit",
+    "support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name, entity.other.inherited-class, entity.name.impl, source.css keyword.other.unit",
   ),
   # `storage.type.numeric` is a number suffix such as R's `L` in `0L`
   ("DecVal", "constant.numeric, storage.type.numeric"),
@@ -52,8 +52,8 @@ pub const KIND_SCOPES: List[(String, String)] = [
     "SpecialChar",
     "constant.character.escape, punctuation.section.interpolation, punctuation.definition.template-expression, storage.modifier.conversion, source.shell punctuation.section.expansion, source.yaml punctuation.definition.anchor, source.yaml punctuation.definition.alias",
   ),
-  # `storage.type.string` is a string prefix such as Python's `f`
-  ("String", "string, storage.type.string"),
+  # `storage.type.string` is a string prefix such as Python's `f`. The placeholders of Rust's format strings (`{}`) are part of the string in Quarto 2 and Pandoc alike
+  ("String", "string, storage.type.string, source.rust constant.other.placeholder"),
   ("VerbatimString", "string.quoted.raw, string.unquoted.heredoc"),
   # Everything in a regular expression is SpecialString, its quantifiers and flags included. A symbol (Julia's `:sym`) is a special string in Quarto 2
   (
@@ -61,9 +61,10 @@ pub const KIND_SCOPES: List[(String, String)] = [
     "string.regexp, string.other, string.regexp keyword.operator, string.regexp keyword.control, string.regexp keyword.other, constant.other.symbol",
   ),
   ("Comment", "comment, punctuation.definition.comment"),
+  # The marks that open a documentation comment (`///`, Python's `"""`) belong to it, as in Quarto 2
   (
     "Documentation",
-    "comment.block.documentation, comment.line.documentation, string.quoted.docstring",
+    "comment.block.documentation, comment.line.documentation, string.quoted.docstring, comment.block.documentation punctuation.definition.comment, comment.line.documentation punctuation.definition.comment",
   ),
   ("Annotation", "keyword.other.documentation, comment keyword"),
   ("CommentVar", "comment variable"),
@@ -80,9 +81,9 @@ pub const KIND_SCOPES: List[(String, String)] = [
     "Variable",
     "source.shell variable.other.readwrite - variable.other.readwrite.assignment, source.css support.type.custom-property.name, source.css punctuation.definition.custom-property",
   ),
-  # Plain text where a broader rule would colour it: the shell's unquoted words in an assignment (`/bin:`), and its `=` (not a redirection such as `>`), `*` and `;`, which are punctuation in Quarto 2. SQL's column after a table (`year` in `s.year`) is plain, as in Quarto 2 and Pandoc. SQL's syntax gives the name after `CREATE TABLE` the scope of a function name; it is plain, like the table's name everywhere else in the query, though a name after `CREATE FUNCTION` turns plain too. A YAML key is a property, which Quarto 2 colours as a name, and names are plain; so is YAML's `|` of a block scalar. TypeScript's `:` and `?` of an annotation are punctuation, like Python's, and so are the `.`, `#` and `:` that start CSS's classes, ids and pseudo-classes. CSS's property names (`margin`) are properties, plain like YAML's keys
+  # Plain text where a broader rule would colour it: the shell's unquoted words in an assignment (`/bin:`), and its `=` (not a redirection such as `>`), `*` and `;`, which are punctuation in Quarto 2. SQL's column after a table (`year` in `s.year`) is plain, as in Quarto 2 and Pandoc. SQL's syntax gives the name after `CREATE TABLE` the scope of a function name; it is plain, like the table's name everywhere else in the query, though a name after `CREATE FUNCTION` turns plain too. A YAML key is a property, which Quarto 2 colours as a name, and names are plain; so is YAML's `|` of a block scalar. TypeScript's `:` and `?` of an annotation are punctuation, like Python's, and so are the `.`, `#` and `:` that start CSS's classes, ids and pseudo-classes. CSS's property names (`margin`) are properties, plain like YAML's keys, and so are a Lua table's field names (`x` in `{ x = 1 }`)
   (
     "Normal",
-    "source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.ts keyword.operator.type.annotation, source.ts keyword.operator.optional, source.css punctuation.definition.entity, source.css support.type.property-name",
+    "source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.ts keyword.operator.type.annotation, source.ts keyword.operator.optional, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key",
   ),
 ]
