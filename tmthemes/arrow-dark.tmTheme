@@ -17,7 +17,7 @@
 			<key>name</key>
 			<string>Keyword</string>
 			<key>scope</key>
-			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python</string>
+			<string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python, source.sql keyword.operator.assignment, source.sql keyword.operator.logical</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -69,7 +69,7 @@
 			<key>name</key>
 			<string>Function</string>
 			<key>scope</key>
-			<string>entity.name.function, variable.function, support.function, source.js support.function.builtin</string>
+			<string>entity.name.function, variable.function, support.function, source.js support.function.builtin, source.julia punctuation.definition.macro</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -95,7 +95,7 @@
 			<key>name</key>
 			<string>DataType</string>
 			<key>scope</key>
-			<string>support.type, entity.name.type, entity.name.class, storage.type.primitive, source.c storage.type</string>
+			<string>support.type, entity.name.type, entity.name.class, entity.name.struct, storage.type.primitive, source.c storage.type, source.sql storage.type, source.sql constant.other.database-name</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -212,7 +212,7 @@
 			<key>name</key>
 			<string>SpecialString</string>
 			<key>scope</key>
-			<string>string.regexp, string.other, string.regexp keyword.operator, string.regexp keyword.control, string.regexp keyword.other</string>
+			<string>string.regexp, string.other, string.regexp keyword.operator, string.regexp keyword.control, string.regexp keyword.other, constant.other.symbol</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -342,7 +342,7 @@
 			<key>name</key>
 			<string>Normal</string>
 			<key>scope</key>
-			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue</string>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
