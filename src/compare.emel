@@ -1,4 +1,4 @@
-# Compares how Typst, with the scope table, sorts the tokens of sample code into Skylighting kinds with how a reference does, to find where they disagree. The reference is Quarto 2, which colours code in HTML with tree-sitter, or Pandoc, which colours it with Skylighting itself.
+# Compares how Typst, with the kind-to-scope table, sorts the tokens of sample code into Skylighting kinds with how a reference does, to find where they disagree. The reference is Quarto 2, which colours code in HTML with tree-sitter, or Pandoc, which colours it with Skylighting itself.
 #
 # Typst's side: a debug tmTheme gives each kind its own colour, Typst colours a sample with it in HTML, and each colour is read back as its kind. A token no rule matches keeps the theme's foreground, which Typst leaves uncoloured, and counts as Normal. The reference's side: Pandoc writes the class of each token's kind in HTML, and Quarto 2 writes the tree-sitter capture, which `QuartoCaptures` turns into the kind whose colour it takes.
 
@@ -7,7 +7,7 @@ import Std.Map.{Map}
 import Std.Process.{Stdout}
 import Host.{Shell, Markup}
 import QuartoCaptures
-import Scopes.{KINDS}
+import Scopes.{KIND_SCOPES}
 import Theme.{Theme, Style}
 import TmTheme
 
@@ -201,7 +201,7 @@ fn reference_kind(reference: Reference, label: String) -> String {
 }
 
 const COLOR_KINDS: Map[String, String] = Map.from_list(
-  KINDS.enumerate().map(|(i, (kind, _))| (debug_color(i), kind)),
+  KIND_SCOPES.enumerate().map(|(i, (kind, _))| (debug_color(i), kind)),
 )
 
 const CLASS_KINDS: Map[String, String] = Map.from_list(CLASSES)
@@ -220,14 +220,14 @@ fn differences(typst: List[(String, String)], theirs: List[(String, String)]) ->
   stretches.reverse().filter(|d| d.typst != d.reference && d.text.trim() != "")
 }
 
-# The colour that the debug theme gives the kind at `index` in KINDS: `#010001` for the first.
+# The colour that the debug theme gives the kind at `index` in KIND_SCOPES: `#010001` for the first.
 fn debug_color(index: Int) -> String {
   n = index + 1
   if n < 10 { "#01000#{n}" } else { "#0100#{n}" }
 }
 
 fn debug_theme() -> Theme {
-  styles = KINDS.enumerate().map(|(i, (kind, _))| {
+  styles = KIND_SCOPES.enumerate().map(|(i, (kind, _))| {
     (kind, Style(color: Some(debug_color(i)), bold: False, italic: False, underline: False))
   })
   Theme(

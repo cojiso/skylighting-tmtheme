@@ -5,7 +5,7 @@
 #
 # The first form writes the tmTheme to standard output. The name defaults to the file name without `.theme`.
 #
-# The second form is for working on the scope table: it compares how Typst sorts the tokens of the samples in `dir` (`samples` by default, relative to the project root) into kinds with how Quarto 2 (the default) or Pandoc does. With `--theme`, it prints only the differences that look different in that theme. It runs `typst` and `q2` or `pandoc`, and needs Bun (`EMELA_JS_HOST=bun`).
+# The second form is for working on the kind-to-scope table (`KIND_SCOPES`): it compares how Typst sorts the tokens of the samples in `dir` (`samples` by default, relative to the project root) into kinds with how Quarto 2 (the default) or Pandoc does. With `--theme`, it prints only the differences that look different in that theme. It runs `typst` and `q2` or `pandoc`, and needs Bun (`EMELA_JS_HOST=bun`).
 
 import Std.FileSystem.{FileSystem}
 import Std.Path

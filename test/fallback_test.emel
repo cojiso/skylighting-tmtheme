@@ -1,6 +1,6 @@
 # What a kind shows in when the theme gives it no colour.
 
-import Scopes.{KINDS}
+import Scopes.{KIND_SCOPES}
 import Theme
 import TmTheme
 
@@ -9,9 +9,9 @@ fn convert(json: String) {
   TmTheme.write(Theme.parse(json), "t").split("\n").join("").split("\t").join("")
 }
 
-# The start of the rule for `kind`, up to the colour, with the kind's selector taken from the table.
+# The start of the rule for `kind`, up to the colour, with the kind's selector taken from the kind-to-scope table.
 fn rule(kind: String, color: String) -> String {
-  scope = KINDS.find(|(k, _)| k == kind).map(|(_, s)| s).or("")
+  scope = KIND_SCOPES.find(|(k, _)| k == kind).map(|(_, s)| s).or("")
   "<key>name</key><string>#{kind}</string><key>scope</key><string>#{scope}</string><key>settings</key><dict><key>foreground</key><string>#{color}</string>"
 }
 

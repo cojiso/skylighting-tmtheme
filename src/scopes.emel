@@ -1,15 +1,15 @@
-# Skylighting's token kinds and the TextMate scopes they colour.
+# The kind-to-scope table: Skylighting's token kinds and the TextMate scopes they colour.
 #
 # Skylighting sorts code into about 30 fixed kinds, while TextMate syntaxes (such as Sublime Text's, which Typst and bat use) give finer scopes. Each kind is mapped to the scopes that mean the same thing in most languages.
 #
-# Where Skylighting's languages disagree on what a kind covers, the table follows Quarto 2, which colours code with tree-sitter and gives each kind one meaning in every language: types are DataType, functions are Function, punctuation is plain text. The exceptions are where Quarto 2 has no kind for something (imports) or a syntax cannot tell two things apart (C's types and `struct`); the entries say so. `compare` shows where Typst still differs from Quarto 2 or Pandoc.
+# Where Skylighting's languages disagree on what a kind covers, the kind-to-scope table follows Quarto 2, which colours code with tree-sitter and gives each kind one meaning in every language: types are DataType, functions are Function, punctuation is plain text. The exceptions are where Quarto 2 has no kind for something (imports) or a syntax cannot tell two things apart (C's types and `struct`); the entries say so. `compare` shows where Typst still differs from Quarto 2 or Pandoc.
 #
 # Variable and Normal colour only the few scopes listed: most names in Typst's syntaxes have no scope, and a broad `variable` rule would recolour every name. Left out: `Other`, and the markers `Alert`, `Information`, `Warning` and `RegionMarker`, which have no common scope.
 #
 # Selectors limited to one language start with its scope (`source.shell`). When two rules match a token equally well, the first one wins.
 
 ## Each kind with its scope selector, in the order the rules are written into a tmTheme.
-pub const KINDS: List[(String, String)] = [
+pub const KIND_SCOPES: List[(String, String)] = [
   # Sublime syntaxes give declaration keywords (`def`, `function`, `const`) and some types (`int` in C) the same scope, `storage.type`; it goes with the keywords, the more common case
   (
     "Keyword",

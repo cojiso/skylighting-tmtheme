@@ -1,7 +1,7 @@
 # Writes a Skylighting theme as a TextMate theme (`.tmTheme`, an XML property list).
 
 import Plist.{Value, Text, Dict, Array}
-import Scopes.{KINDS}
+import Scopes.{KIND_SCOPES}
 import Theme.{Theme, Style}
 
 ## The tmTheme of `theme`, named `name`.
@@ -15,7 +15,7 @@ pub fn write(theme: Theme, name: String) -> String {
       ("background", theme.background_color.map(|c| Text(hex(c)))),
     ],
   )
-  rules = KINDS.map(|(kind, scope)| rule(theme.styles.get(kind), kind, scope, plain))
+  rules = KIND_SCOPES.map(|(kind, scope)| rule(theme.styles.get(kind), kind, scope, plain))
   Plist.write(
     Dict([("name", Text(name)), ("settings", Array([Dict([("settings", global)]), ..rules]))]),
   )

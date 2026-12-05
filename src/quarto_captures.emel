@@ -72,7 +72,7 @@ const COVERED: List[String] = [
   "error",
 ]
 
-## The Skylighting kind whose colour a capture takes, found by the longest prefix of the capture's dotted name in this table.
+## The capture-to-kind table: the Skylighting kind whose colour a capture takes, found by the longest prefix of the capture's dotted name in this table.
 const CAPTURE_KINDS: List[(String, String)] = [
   ("keyword", "Keyword"),
   ("keyword.control", "ControlFlow"),
@@ -125,7 +125,7 @@ pub fn kind(class: String) -> String {
   }
 }
 
-# The kind of the longest prefix of `capture` in the table. A capture family the table does not know stays uncoloured.
+# The kind of the longest prefix of `capture` in the capture-to-kind table. A capture family it does not know stays uncoloured.
 fn kind_of_capture(capture: String) -> String {
   CAPTURE_KINDS.find(|(c, _)| c == capture) match {
     Some((_, kind)) -> kind
