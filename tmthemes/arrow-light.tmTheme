@@ -58,7 +58,7 @@
 			<key>name</key>
 			<string>Operator</string>
 			<key>scope</key>
-			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.css punctuation.separator.combinator, source.lua punctuation.separator.key-value</string>
+			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable, source.toml punctuation.definition.key-value, source.css punctuation.separator.combinator, source.lua punctuation.separator.key-value, punctuation.terminator, punctuation.separator - punctuation.separator.decimal - constant.other.timestamp</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -344,7 +344,7 @@
 			<key>name</key>
 			<string>Normal</string>
 			<key>scope</key>
-			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.ts keyword.operator.type.annotation, source.ts keyword.operator.optional, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key</string>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.sql constant.other.table-name, source.sql entity.name.function, source.yaml entity.name.tag, source.yaml keyword.control.flow.block-scalar, source.css punctuation.definition.entity, source.css support.type.property-name, source.lua string.unquoted.key</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
