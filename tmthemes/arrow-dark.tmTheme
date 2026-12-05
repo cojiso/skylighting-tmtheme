@@ -56,7 +56,7 @@
 			<key>name</key>
 			<string>Operator</string>
 			<key>scope</key>
-			<string>keyword.operator, keyword.accessor, punctuation.accessor</string>
+			<string>keyword.operator, keyword.accessor, punctuation.separator.annotation.return, source.shell punctuation.definition.variable</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -69,7 +69,7 @@
 			<key>name</key>
 			<string>Function</string>
 			<key>scope</key>
-			<string>entity.name.function, variable.function, support.function</string>
+			<string>entity.name.function, variable.function, support.function, source.js support.function.builtin</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -82,7 +82,7 @@
 			<key>name</key>
 			<string>BuiltIn</string>
 			<key>scope</key>
-			<string>support.function.builtin, support.class.builtin, source.shell support.function</string>
+			<string>support.function.builtin, support.class.builtin, support.type.object.console</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -95,7 +95,7 @@
 			<key>name</key>
 			<string>DataType</string>
 			<key>scope</key>
-			<string>support.type, entity.name.type, entity.name.class, storage.type.primitive</string>
+			<string>support.type, entity.name.type, entity.name.class, storage.type.primitive, source.c storage.type</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -173,7 +173,7 @@
 			<key>name</key>
 			<string>SpecialChar</string>
 			<key>scope</key>
-			<string>constant.character.escape</string>
+			<string>constant.character.escape, punctuation.section.interpolation, storage.modifier.conversion, source.shell punctuation.section.expansion</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -212,7 +212,7 @@
 			<key>name</key>
 			<string>SpecialString</string>
 			<key>scope</key>
-			<string>string.regexp, string.other</string>
+			<string>string.regexp, string.other, string.regexp keyword.operator, string.regexp keyword.control, string.regexp keyword.other</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -323,6 +323,32 @@
 				<string>#f07178</string>
 				<key>fontStyle</key>
 				<string>underline</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Variable</string>
+			<key>scope</key>
+			<string>source.shell variable.other.readwrite - variable.other.readwrite.assignment</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#00e0e0</string>
+				<key>fontStyle</key>
+				<string></string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Normal</string>
+			<key>scope</key>
+			<string>source.shell string.unquoted, source.shell keyword.operator.assignment - keyword.operator.assignment.redirection, source.shell keyword.operator.regexp, source.shell keyword.operator.logical.continue</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#f8f8f2</string>
+				<key>fontStyle</key>
+				<string></string>
 			</dict>
 		</dict>
 	</array>
