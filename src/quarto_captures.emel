@@ -1,0 +1,141 @@
+# How Quarto 2 colours the tree-sitter captures it writes in HTML (`<span class="hl-keyword">`), as Skylighting kinds.
+#
+# Quarto 2 colours code in HTML with tree-sitter, and turns a Skylighting theme into CSS rules for a fixed set of captures, each with the colour of one Skylighting kind. The two tables below are taken from `crates/quarto-sass/src/highlight_theme.rs` of Quarto 2 (https://github.com/quarto-dev/q2), version 2.0.50, which is under the MIT License, Copyright (c) 2025-2026 Posit, PBC.
+
+## The captures Quarto 2 writes CSS rules for. A capture outside this set has no rule, so it shows in the plain colour.
+const COVERED: List[String] = [
+  "keyword",
+  "keyword.control",
+  "keyword.operator",
+  "keyword.directive",
+  "keyword.function",
+  "keyword.storage",
+  "keyword.conditional",
+  "keyword.repeat",
+  "string",
+  "string.escape",
+  "string.regexp",
+  "string.special",
+  "string.special.symbol",
+  "character",
+  "escape",
+  "number",
+  "boolean",
+  "constant",
+  "constant.builtin",
+  "constant.character",
+  "constant.numeric",
+  "comment",
+  "comment.line",
+  "comment.block",
+  "comment.documentation",
+  "comment.unused",
+  "function",
+  "function.method",
+  "function.builtin",
+  "function.special",
+  "function.macro",
+  "constructor",
+  "constructor.builtin",
+  "type",
+  "type.builtin",
+  "type.parameter",
+  "type.enum",
+  "namespace",
+  "module",
+  "variable",
+  "variable.builtin",
+  "variable.parameter",
+  "variable.other",
+  "variable.mutable",
+  "variable.member",
+  "property",
+  "property.builtin",
+  "attribute",
+  "label",
+  "operator",
+  "operator.word",
+  "punctuation",
+  "punctuation.bracket",
+  "punctuation.delimiter",
+  "punctuation.special",
+  "tag",
+  "markup.heading",
+  "markup.bold",
+  "markup.italic",
+  "markup.strikethrough",
+  "markup.link",
+  "markup.link.url",
+  "markup.raw",
+  "special",
+  "embedded",
+  "error",
+]
+
+## The Skylighting kind whose colour a capture takes, found by the longest prefix of the capture's dotted name in this table.
+const CAPTURE_KINDS: List[(String, String)] = [
+  ("keyword", "Keyword"),
+  ("keyword.control", "ControlFlow"),
+  ("keyword.conditional", "ControlFlow"),
+  ("keyword.repeat", "ControlFlow"),
+  ("keyword.directive", "Preprocessor"),
+  ("string", "String"),
+  ("string.escape", "SpecialChar"),
+  ("string.regexp", "SpecialString"),
+  ("string.special", "SpecialString"),
+  ("character", "Char"),
+  ("escape", "SpecialChar"),
+  ("number", "DecVal"),
+  ("boolean", "Constant"),
+  ("constant", "Constant"),
+  ("constant.numeric", "DecVal"),
+  ("constant.character", "Char"),
+  ("comment", "Comment"),
+  ("comment.documentation", "Documentation"),
+  ("function", "Function"),
+  ("function.builtin", "BuiltIn"),
+  ("constructor", "Function"),
+  ("type", "DataType"),
+  ("namespace", "DataType"),
+  ("module", "DataType"),
+  ("variable", "Variable"),
+  ("variable.builtin", "BuiltIn"),
+  ("property", "Variable"),
+  ("attribute", "Attribute"),
+  ("label", "Attribute"),
+  ("operator", "Operator"),
+  ("punctuation", "Normal"),
+  ("punctuation.special", "SpecialChar"),
+  ("tag", "Keyword"),
+  ("markup.heading", "Function"),
+  ("markup.link", "Function"),
+  ("markup.raw", "String"),
+  ("special", "SpecialChar"),
+  ("embedded", "SpecialChar"),
+  ("error", "Error"),
+]
+
+## The kind of an HTML class that Quarto 2 writes (`hl-function-builtin` is the capture `function.builtin`). A class that is not a capture, or a capture without a rule, is Normal.
+pub fn kind(class: String) -> String {
+  if !class.starts_with("hl-") {
+    "Normal"
+  } else {
+    capture = class.split("-").drop(1).join(".")
+    if COVERED.any(|c| c == capture) { kind_of_capture(capture) } else { "Normal" }
+  }
+}
+
+# The kind of the longest prefix of `capture` in the table. A capture family the table does not know stays uncoloured.
+fn kind_of_capture(capture: String) -> String {
+  CAPTURE_KINDS.find(|(c, _)| c == capture) match {
+    Some((_, kind)) -> kind
+    None -> {
+      parts = capture.split(".")
+      if parts.length() <= 1 {
+        "Normal"
+      } else {
+        kind_of_capture(parts.reverse().drop(1).reverse().join("."))
+      }
+    }
+  }
+}

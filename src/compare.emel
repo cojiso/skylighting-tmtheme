@@ -1,17 +1,26 @@
-# Compares how Typst, with the scope table, and Pandoc, with Skylighting, sort the tokens of sample code into kinds, to find where they disagree.
+# Compares how Typst, with the scope table, sorts the tokens of sample code into Skylighting kinds with how a reference does, to find where they disagree. The reference is Quarto 2, which colours code in HTML with tree-sitter, or Pandoc, which colours it with Skylighting itself.
 #
-# Typst's side: a debug tmTheme gives each kind its own colour, Typst colours a sample with it in HTML, and each colour is read back as its kind. A token no rule matches keeps the theme's foreground, which Typst leaves uncoloured, and counts as Normal. Pandoc's side: Pandoc writes the class of each token's kind in HTML.
+# Typst's side: a debug tmTheme gives each kind its own colour, Typst colours a sample with it in HTML, and each colour is read back as its kind. A token no rule matches keeps the theme's foreground, which Typst leaves uncoloured, and counts as Normal. The reference's side: Pandoc writes the class of each token's kind in HTML, and Quarto 2 writes the tree-sitter capture, which `QuartoCaptures` turns into the kind whose colour it takes.
 
 import Std.FileSystem.{FileSystem}
 import Std.Map.{Map}
 import Std.Process.{Stdout}
 import Host.{Shell, Markup}
+import QuartoCaptures
 import Scopes.{KINDS}
 import Theme.{Theme, Style}
 import TmTheme
 
 ## Where the intermediate files go, relative to the project root.
 const WORK: String = "target/compare"
+
+## What Typst is compared with.
+pub enum Reference {
+  ## Quarto 2 (`q2`), whose tree-sitter colouring sets the meaning of each kind across languages.
+  Quarto2
+  ## Pandoc (`pandoc`), with Skylighting, as Quarto 1 colours code.
+  Pandoc
+}
 
 ## Skylighting's kinds by the class Pandoc gives them in HTML.
 const CLASSES: List[(String, String)] = [
@@ -47,32 +56,53 @@ const CLASSES: List[(String, String)] = [
   ("in", "Information"),
 ]
 
-## A stretch of code that Typst and Pandoc sort into different kinds.
-pub type Difference(text: String, typst: String, pandoc: String)
+## A stretch of code that Typst and the reference sort into different kinds.
+pub type Difference(text: String, typst: String, reference: String)
 
-## The rendered text of a sample is not the same in Typst and Pandoc, so the kinds cannot be lined up.
+## What comparing one sample found.
+enum Outcome {
+  ## The differences, possibly none.
+  Compared(List[Difference])
+  ## The reference colours nothing in the sample: it does not know the language.
+  Uncoloured
+}
+
+## The rendered text of a sample is not the same in Typst and the reference, so the kinds cannot be lined up.
 pub error TextsDiffer(file: String) derive Show
 
 ## How a kind looks in a theme: its colour, and its font style. A colour of `None` is the page's text colour.
 type Look(color: Option[String], bold: Bool, italic: Bool, underline: Bool) derive Eq
 
-## Compares every sample in `dir` (relative to the project root) and prints the differences. A sample's language is its file name up to the first `.` (`python.py`), which both Typst and Pandoc must know by that name. With a theme, only the differences that make the code look different in it are printed, with how each kind looks.
-pub fn run(dir: String, theme: Option[Theme]) {
+## Compares every sample in `dir` (relative to the project root) and prints the differences. A sample's language is its file name up to the first `.` (`python.py`), which both Typst and the reference must know by that name. With a theme, only the differences that make the code look different in it are printed, with how each kind looks.
+pub fn run(dir: String, reference: Reference, theme: Option[Theme]) {
   fs <- FileSystem
   out <- Stdout
   fs.create_directory(WORK)
   fs.write_text("#{WORK}/debug.tmTheme", TmTheme.write(debug_theme(), "debug"))
-  results = fs.list_directory(dir).map(|file| (file, compare_file(dir, file)))
+  results = fs.list_directory(dir).map(|file| (file, compare_file(dir, file, reference)))
   visible = theme match {
-    Some(t) -> results.map(|(file, diffs)| {
-      (file, diffs.filter(|d| look(t, d.typst) != look(t, d.pandoc)))
+    Some(t) -> results.map(|(file, outcome)| {
+      outcome match {
+        Compared(diffs) -> (
+          file,
+          Compared(diffs.filter(|d| look(t, d.typst) != look(t, d.reference))),
+        )
+        Uncoloured -> (file, Uncoloured)
+      }
     })
     None -> results
   }
-  report(visible, theme).each(out.print_line)
+  report(visible, reference, theme).each(out.print_line)
 }
 
-# How `kind` looks in `theme`. In both Typst (through the tmTheme) and Pandoc, a kind the theme gives no colour shows in the plain colour, and a kind it leaves out has no font style.
+fn name(reference: Reference) -> String {
+  reference match {
+    Quarto2 -> "Quarto 2"
+    Pandoc  -> "Pandoc"
+  }
+}
+
+# How `kind` looks in `theme`. In Typst (through the tmTheme), Pandoc and Quarto 2 alike, a kind the theme gives no colour shows in the plain colour, and a kind it leaves out has no font style.
 fn look(theme: Theme, kind: String) -> Look {
   style = theme.styles.get(kind)
   color = style.and_then(|s| s.color) match {
@@ -94,32 +124,51 @@ fn describe(look: Look) -> String {
   [look.color.or("text colour"), ..styles].join(" ")
 }
 
-# The differences in one sample.
-fn compare_file(dir: String, file: String) {
+# What comparing one sample finds.
+fn compare_file(dir: String, file: String, reference: Reference) {
   fs <- FileSystem
   shell <- Shell
   markup <- Markup
   language = file.split(".").head().or(file)
-  code = fs.read_text("#{dir}/#{file}")
+  code = without_final_newline(fs.read_text("#{dir}/#{file}"))
   typ = "#{WORK}/#{language}.typ"
-  md = "#{WORK}/#{language}.md"
   # Typst reads the sample itself; the paths start at the project root, given with --root
   fs.write_text(
     typ,
     "#set raw(theme: \"/#{WORK}/debug.tmTheme\")\n#raw(read(\"/#{dir}/#{file}\"), lang: \"#{language}\", block: true)\n",
   )
-  fs.write_text(md, "~~~~~~~~ {.#{language}}\n#{without_final_newline(code)}\n~~~~~~~~\n")
   typst_html = shell.run(
     ["typst", "compile", "--root", ".", "--features", "html", "--format", "html", typ, "-"],
   )
-  pandoc_html = shell.run(["pandoc", "--from", "markdown", "--to", "html", md])
+  reference_html = reference match {
+    Pandoc -> {
+      md = "#{WORK}/#{language}.md"
+      fs.write_text(md, "~~~~~~~~ {.#{language}}\n#{code}\n~~~~~~~~\n")
+      shell.run(["pandoc", "--from", "markdown", "--to", "html", md])
+    }
+    Quarto2 -> {
+      # Quarto 2's Markdown reads a backtick fence with the language right after it. It writes only under the folder of its input
+      qmd = "#{WORK}/#{language}.qmd"
+      html = "#{WORK}/#{language}.quarto2.html"
+      fs.write_text(qmd, "---\ntitle: #{language}\n---\n\n````#{language}\n#{code}\n````\n")
+      shell.run(["q2", "render", qmd, "--to", "html", "--output", html])
+      fs.read_text(html)
+    }
+  }
   typst = characters(markup.code_segments(typst_html), typst_kind)
-  pandoc = characters(markup.code_segments(pandoc_html), pandoc_kind)
-  # Typst keeps the final newline of the code and Pandoc drops it
-  if without_final_newline(text_of(typst)) != without_final_newline(text_of(pandoc)) {
+  theirs = characters(
+    markup.code_segments(reference_html),
+    |label| reference_kind(reference, label),
+  )
+  # Typst keeps the final newline of the code and the references drop it
+  if without_final_newline(text_of(typst)) != without_final_newline(text_of(theirs)) {
     fail TextsDiffer(file:)
   }
-  differences(typst, pandoc)
+  if theirs.all(|(_, kind)| kind == "Normal") {
+    Uncoloured
+  } else {
+    Compared(differences(typst, theirs))
+  }
 }
 
 fn without_final_newline(text: String) -> String {
@@ -143,9 +192,12 @@ fn typst_kind(label: String) -> String {
   if label == "" { "Normal" } else { COLOR_KINDS.get(label).or("?#{label}") }
 }
 
-# The kind of a class in Pandoc's HTML. `?` marks a class Skylighting does not use.
-fn pandoc_kind(label: String) -> String {
-  if label == "" { "Normal" } else { CLASS_KINDS.get(label).or("?#{label}") }
+# The kind of a label in the reference's HTML. `?` marks a Pandoc class Skylighting does not use.
+fn reference_kind(reference: Reference, label: String) -> String {
+  reference match {
+    Pandoc  -> if label == "" { "Normal" } else { CLASS_KINDS.get(label).or("?#{label}") }
+    Quarto2 -> QuartoCaptures.kind(label)
+  }
 }
 
 const COLOR_KINDS: Map[String, String] = Map.from_list(
@@ -155,17 +207,17 @@ const COLOR_KINDS: Map[String, String] = Map.from_list(
 const CLASS_KINDS: Map[String, String] = Map.from_list(CLASSES)
 
 # The stretches of consecutive characters with the same pair of kinds where the kinds differ, leaving out stretches of whitespace only.
-fn differences(typst: List[(String, String)], pandoc: List[(String, String)]) -> List[Difference] {
-  stretches = List.zip(typst, pandoc).fold([], |acc, ((c, t), (_, p))| {
+fn differences(typst: List[(String, String)], theirs: List[(String, String)]) -> List[Difference] {
+  stretches = List.zip(typst, theirs).fold([], |acc, ((c, t), (_, r))| {
     acc match {
-      [Difference(text:, typst: t0, pandoc: p0), ..rest] if t0 == t && p0 == p -> [
-        Difference(text: "#{text}#{c}", typst: t, pandoc: p),
+      [Difference(text:, typst: t0, reference: r0), ..rest] if t0 == t && r0 == r -> [
+        Difference(text: "#{text}#{c}", typst: t, reference: r),
         ..rest,
       ]
-      _ -> [Difference(text: c, typst: t, pandoc: p), ..acc]
+      _ -> [Difference(text: c, typst: t, reference: r), ..acc]
     }
   })
-  stretches.reverse().filter(|d| d.typst != d.pandoc && d.text.trim() != "")
+  stretches.reverse().filter(|d| d.typst != d.reference && d.text.trim() != "")
 }
 
 # The colour that the debug theme gives the kind at `index` in KINDS: `#010001` for the first.
@@ -187,34 +239,46 @@ fn debug_theme() -> Theme {
 }
 
 # The lines of the report: the differences of each sample, then how often each pair of kinds differs over all samples, the most frequent first.
-fn report(results: List[(String, List[Difference])], theme: Option[Theme]) -> List[String] {
+fn report(
+  results: List[(String, Outcome)],
+  reference: Reference,
+  theme: Option[Theme],
+) -> List[String] {
+  them = name(reference)
   # The two kinds, with how each looks when there is a theme
-  fn kinds(typst: String, pandoc: String) -> String {
+  fn kinds(typst: String, theirs: String) -> String {
     theme match {
       Some(
         t,
-      ) -> "Typst #{typst} (#{describe(look(t, typst))}) / Pandoc #{pandoc} (#{describe(look(t, pandoc))})"
-      None -> "Typst #{typst} / Pandoc #{pandoc}"
+      ) -> "Typst #{typst} (#{describe(look(t, typst))}) / #{them} #{theirs} (#{describe(look(t, theirs))})"
+      None -> "Typst #{typst} / #{them} #{theirs}"
     }
   }
   heading = theme match {
-    Some(_) -> ["Only the differences that look different in the theme.", ""]
-    None    -> []
+    Some(_) -> ["Compared with #{them}, only the differences that look different in the theme.", ""]
+    None    -> ["Compared with #{them}.", ""]
   }
-  per_file = results.flat_map(|(file, diffs)| {
-    [
-      ["#{file}: #{Int.to_string(diffs.length())} differences"],
-      diffs.map(|d| "  #{kinds(d.typst, d.pandoc)}: #{shown(d.text)}"),
-      [""],
-    ]
-      |> List.flatten
+  per_file = results.flat_map(|(file, outcome)| {
+    outcome match {
+      Compared(diffs) -> [
+        ["#{file}: #{Int.to_string(diffs.length())} differences"],
+        diffs.map(|d| "  #{kinds(d.typst, d.reference)}: #{shown(d.text)}"),
+        [""],
+      ]
+        |> List.flatten
+      Uncoloured -> ["#{file}: #{them} colours nothing in it", ""]
+    }
   })
-  counts = results.flat_map(|(_, diffs)| diffs).fold(Map.empty(), |acc, d| {
-    acc.update((d.typst, d.pandoc), |n| Some(n.or(0) + 1))
+  all = results.flat_map(|(_, outcome)| {
+    outcome match {
+      Compared(diffs) -> diffs
+      Uncoloured      -> []
+    }
   })
+  counts = all.fold(Map.empty(), |acc, d| acc.update((d.typst, d.reference), |n| Some(n.or(0) + 1)))
   summary = counts.to_list()
     |> List.sort_by(|(_, a), (_, b)| Ord.compare(b, a))
-    |> List.map(|((t, p), n)| "  #{kinds(t, p)}: #{Int.to_string(n)}")
+    |> List.map(|((t, r), n)| "  #{kinds(t, r)}: #{Int.to_string(n)}")
   List.flatten([heading, per_file, ["All samples:"], summary])
 }
 

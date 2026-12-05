@@ -1,21 +1,24 @@
 # skylighting-tmtheme: turns a Skylighting theme into a TextMate theme.
 #
 #   skylighting-tmtheme <file.theme> [name]
-#   skylighting-tmtheme compare [--theme <file.theme>] [dir]
+#   skylighting-tmtheme compare [--against quarto2|pandoc] [--theme <file.theme>] [dir]
 #
 # The first form writes the tmTheme to standard output. The name defaults to the file name without `.theme`.
 #
-# The second form is for working on the scope table: it compares how Typst and Pandoc sort the tokens of the samples in `dir` (`samples` by default, relative to the project root) into kinds. With `--theme`, it prints only the differences that look different in that theme. It runs `typst` and `pandoc`, and needs Bun (`EMELA_JS_HOST=bun`).
+# The second form is for working on the scope table: it compares how Typst sorts the tokens of the samples in `dir` (`samples` by default, relative to the project root) into kinds with how Quarto 2 (the default) or Pandoc does. With `--theme`, it prints only the differences that look different in that theme. It runs `typst` and `q2` or `pandoc`, and needs Bun (`EMELA_JS_HOST=bun`).
 
 import Std.FileSystem.{FileSystem}
 import Std.Path
 import Std.Process.{Process, Args, Stdout, Stderr, EXIT_SUCCESS, EXIT_FAILURE}
-import Compare
+import Compare.{Reference, Quarto2, Pandoc}
 import Host.{BunHost}
 import Theme
 import TmTheme
 
-const USAGE: String = "usage: skylighting-tmtheme <file.theme> [name]\n       skylighting-tmtheme compare [--theme <file.theme>] [dir]"
+const USAGE: String = "usage: skylighting-tmtheme <file.theme> [name]\n       skylighting-tmtheme compare [--against quarto2|pandoc] [--theme <file.theme>] [dir]"
+
+## The options of the compare command.
+type CompareOptions(dir: String, against: Reference, theme: Option[String])
 
 fn main() {
   with Process {
@@ -24,21 +27,18 @@ fn main() {
     err <- Stderr
     fs <- FileSystem
     args.list() match {
-      ["compare"] -> {
-        with BunHost { Compare.run("samples", None) }
-        EXIT_SUCCESS
-      }
-      ["compare", "--theme", theme] -> {
-        with BunHost { Compare.run("samples", Some(Theme.parse(fs.read_text(theme)))) }
-        EXIT_SUCCESS
-      }
-      ["compare", "--theme", theme, dir] -> {
-        with BunHost { Compare.run(dir, Some(Theme.parse(fs.read_text(theme)))) }
-        EXIT_SUCCESS
-      }
-      ["compare", dir] -> {
-        with BunHost { Compare.run(dir, None) }
-        EXIT_SUCCESS
+      ["compare", ..rest] -> {
+        compare_options(rest, CompareOptions(dir: "samples", against: Quarto2, theme: None)) match {
+          Some(options) -> {
+            theme = options.theme.map(|path| Theme.parse(fs.read_text(path)))
+            with BunHost { Compare.run(options.dir, options.against, theme) }
+            EXIT_SUCCESS
+          }
+          None -> {
+            err.print_line(USAGE)
+            EXIT_FAILURE
+          }
+        }
       }
       [path] -> {
         out.print(TmTheme.write(Theme.parse(fs.read_text(path)), default_name(path)))
@@ -52,6 +52,27 @@ fn main() {
         err.print_line(USAGE)
         EXIT_FAILURE
       }
+    }
+  }
+}
+
+# The options in `args`, or `None` when one cannot be read.
+fn compare_options(args: List[String], options: CompareOptions) -> Option[CompareOptions] {
+  args match {
+    []                        -> Some(options)
+    ["--against", "quarto2", ..rest] -> compare_options(
+      rest,
+      CompareOptions(against: Quarto2, ..options),
+    )
+    ["--against", "pandoc", ..rest] -> compare_options(
+      rest,
+      CompareOptions(against: Pandoc, ..options),
+    )
+    ["--theme", path, ..rest] -> compare_options(rest, CompareOptions(theme: Some(path), ..options))
+    [dir, ..rest] -> if dir.starts_with("--") {
+      None
+    } else {
+      compare_options(rest, CompareOptions(dir:, ..options))
     }
   }
 }
