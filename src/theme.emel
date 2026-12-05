@@ -1,0 +1,48 @@
+# Reads a Skylighting theme: the JSON `.theme` format of KDE's syntax-highlighting, which Pandoc and Quarto use.
+
+import Std.Dynamic.{Dynamic, DecodeError}
+import Std.Json.{SyntaxError}
+import Std.Map.{Map}
+
+## How a theme draws one kind of token. `color` is `None` when the theme gives the kind no colour.
+pub type Style(color: Option[String], bold: Bool, italic: Bool, underline: Bool)
+
+## The parts of a Skylighting theme that a tmTheme can carry. Colours are kept as written.
+pub type Theme(
+  text_color: Option[String],
+  background_color: Option[String],
+  line_number_color: Option[String],
+  styles: Map[String, Style],
+)
+
+## Reads the text of a `.theme` file.
+pub fn parse(text: String) -> Theme fails SyntaxError | DecodeError {
+  data = Json.parse(text)
+  Theme(
+    text_color: color(data, "text-color"),
+    background_color: color(data, "background-color"),
+    line_number_color: color(data, "line-number-color"),
+    styles: Dynamic.field(data, "text-styles", Dynamic.optional(Dynamic.dict(style))).or(
+      Map.empty(),
+    ),
+  )
+}
+
+fn style(value: Dynamic) -> Style fails DecodeError {
+  Style(
+    color: color(value, "text-color"),
+    bold: flag(value, "bold"),
+    italic: flag(value, "italic"),
+    underline: flag(value, "underline"),
+  )
+}
+
+# A colour that may be missing or null.
+fn color(value: Dynamic, name: String) -> Option[String] fails DecodeError {
+  Dynamic.field(value, name, Dynamic.optional(Dynamic.string))
+}
+
+# A flag that may be missing or null, which counts as false.
+fn flag(value: Dynamic, name: String) -> Bool fails DecodeError {
+  Dynamic.field(value, name, Dynamic.optional(Dynamic.bool)).or(False)
+}

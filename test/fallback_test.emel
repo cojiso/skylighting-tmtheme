@@ -1,0 +1,30 @@
+# What a kind shows in when the theme gives it no colour.
+
+import Theme
+import TmTheme
+
+fn convert(json: String) {
+  TmTheme.write(Theme.parse(json), "t")
+}
+
+@test
+fn uncoloured_kind_takes_the_plain_colour() {
+  out = convert(
+    "{\"text-styles\": {\"Normal\": {\"text-color\": \"#112233\"}, \"Keyword\": {\"bold\": true}}}",
+  )
+  assert out.contains(
+    "<key>name</key><string>Keyword</string><key>scope</key><string>keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python</string><key>settings</key><dict><key>foreground</key><string>#112233</string><key>fontStyle</key><string>bold</string></dict>",
+  )
+}
+
+@test
+fn without_a_plain_colour_the_rule_says_black() {
+  out = convert("{\"text-styles\": {\"Keyword\": {\"text-color\": \"#AA0000\"}}}")
+  assert out.contains(
+    "<string>Function</string><key>scope</key><string>entity.name.function, variable.function, support.function</string><key>settings</key><dict><key>foreground</key><string>#000000</string>",
+  )
+  # No global foreground either
+  assert !out.contains(
+    "<key>settings</key><dict><key>foreground</key><string>#000000</string></dict></dict>",
+  )
+}

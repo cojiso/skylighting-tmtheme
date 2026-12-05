@@ -1,0 +1,50 @@
+# Skylighting's token kinds and the TextMate scopes they colour.
+#
+# Skylighting sorts code into about 30 fixed kinds, while TextMate syntaxes (such as Sublime Text's, which Typst and bat use) give finer scopes. Each kind is mapped to the scopes that mean the same thing in most languages, so colours come close to Pandoc's output but are not identical: a language's syntax may scope a token differently from Skylighting's.
+#
+# Left out: `Variable` (the broad `variable` scope would recolour every plain name), `Other` and `Normal` (plain text), and the markers `Alert`, `Information`, `Warning` and `RegionMarker`, which have no common scope.
+
+## Each kind with its scope selector, in the order the rules are written into a tmTheme.
+pub const KINDS: List[(String, String)] = [
+  # Sublime syntaxes give declaration keywords (`def`, `function`, `const`) and some types (`int` in C) the same scope, `storage.type`; it goes with the keywords, the more common case
+  (
+    "Keyword",
+    "keyword, storage.type, storage.modifier, keyword.operator.word, keyword.operator.logical.python",
+  ),
+  ("ControlFlow", "keyword.control"),
+  (
+    "Import",
+    "keyword.control.import, keyword.control.import-export, keyword.control.from, keyword.other.import",
+  ),
+  # `keyword.accessor` is R's `$`, which Skylighting calls SpecialChar; it goes with the other accessors
+  ("Operator", "keyword.operator, keyword.accessor, punctuation.accessor"),
+  # Sublime syntaxes give built-in functions `support.function` in many languages, but Skylighting calls them Function in some (R's `sum`) and BuiltIn in others (the shell's `echo`). The scope goes with Function; the more specific `support.function.builtin` (Python's `print`) and the shell's go with BuiltIn
+  ("Function", "entity.name.function, variable.function, support.function"),
+  ("BuiltIn", "support.function.builtin, support.class.builtin, source.shell support.function"),
+  ("DataType", "support.type, entity.name.type, entity.name.class, storage.type.primitive"),
+  # `storage.type.numeric` is a number suffix such as R's `L` in `0L`
+  ("DecVal", "constant.numeric, storage.type.numeric"),
+  (
+    "BaseN",
+    "constant.numeric.hex, constant.numeric.binary, constant.numeric.octal, constant.numeric.integer.hexadecimal, constant.numeric.integer.binary, constant.numeric.integer.octal",
+  ),
+  ("Float", "constant.numeric.float"),
+  ("Constant", "constant.language, constant.other, support.constant"),
+  ("Char", "constant.character"),
+  ("SpecialChar", "constant.character.escape"),
+  # `storage.type.string` is a string prefix such as Python's `f`
+  ("String", "string, storage.type.string"),
+  ("VerbatimString", "string.quoted.raw, string.unquoted.heredoc"),
+  ("SpecialString", "string.regexp, string.other"),
+  ("Comment", "comment, punctuation.definition.comment"),
+  (
+    "Documentation",
+    "comment.block.documentation, comment.line.documentation, string.quoted.docstring",
+  ),
+  ("Annotation", "keyword.other.documentation, comment keyword"),
+  ("CommentVar", "comment variable"),
+  ("Preprocessor", "meta.preprocessor, keyword.control.directive"),
+  ("Attribute", "entity.other.attribute-name, meta.annotation, meta.attribute"),
+  ("Extension", "keyword.other.extension"),
+  ("Error", "invalid"),
+]

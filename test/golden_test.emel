@@ -1,0 +1,24 @@
+# The bundled themes convert to the tmThemes in `test/golden/`. Run `emela test` from the project root.
+
+import Std.FileSystem.{FileSystem}
+import Std.Process.{Process}
+import Theme
+import TmTheme
+
+fn converts_to_golden(name: String) {
+  with Process {
+    fs <- FileSystem
+    converted = TmTheme.write(Theme.parse(fs.read_text("themes/#{name}.theme")), name)
+    assert converted == fs.read_text("test/golden/#{name}.tmTheme")
+  }
+}
+
+@test
+fn arrow_light() {
+  converts_to_golden("arrow-light")
+}
+
+@test
+fn arrow_dark() {
+  converts_to_golden("arrow-dark")
+}

@@ -1,0 +1,44 @@
+# skylighting-tmtheme: turns a Skylighting theme into a TextMate theme.
+#
+#   skylighting-tmtheme <file.theme> [name]
+#
+# Writes the tmTheme to standard output. The name defaults to the file name without `.theme`.
+
+import Std.FileSystem.{FileSystem}
+import Std.Path
+import Std.Process.{Process, Args, Stdout, Stderr, EXIT_SUCCESS, EXIT_FAILURE}
+import Theme
+import TmTheme
+
+fn main() {
+  with Process {
+    args <- Args
+    out <- Stdout
+    err <- Stderr
+    fs <- FileSystem
+    args.list() match {
+      [path] -> {
+        out.print(TmTheme.write(Theme.parse(fs.read_text(path)), default_name(path)))
+        EXIT_SUCCESS
+      }
+      [path, name] -> {
+        out.print(TmTheme.write(Theme.parse(fs.read_text(path)), name))
+        EXIT_SUCCESS
+      }
+      _ -> {
+        err.print_line("usage: skylighting-tmtheme <file.theme> [name]")
+        EXIT_FAILURE
+      }
+    }
+  }
+}
+
+# The file name without its `.theme` extension.
+fn default_name(path: String) -> String {
+  name = Path.file_name(path).or(path)
+  if name.ends_with(".theme") {
+    name.split(".theme").reverse().drop(1).reverse().join(".theme")
+  } else {
+    name
+  }
+}

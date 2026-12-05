@@ -1,0 +1,68 @@
+# Writes a Skylighting theme as a TextMate theme (`.tmTheme`, an XML property list).
+
+import Scopes.{KINDS}
+import Theme.{Theme, Style}
+
+## The tmTheme of `theme`, named `name`.
+pub fn write(theme: Theme, name: String) -> String {
+  normal = theme.styles.get("Normal").and_then(|s| s.color)
+  foreground = theme.text_color match {
+    Some(c) -> Some(c)
+    None    -> normal
+  }
+  # In Pandoc, a kind the theme gives no colour, or leaves out, shows in the plain text colour, or in the page's text colour when the theme has none. Every kind gets a rule with a colour: without a rule, a broader rule colours the kind (Function's `support.function` for Python's `print`), and a rule without a colour takes the colour of the enclosing scope. When the theme has no plain colour, the rule says black: Typst leaves a token whose colour is the theme's default foreground, black when the theme names none, in the colour of the surrounding text, so the kind shows in the page's colour as in Pandoc
+  plain = foreground.or("#000000")
+  rules = KINDS.map(|(kind, scope)| rule(theme.styles.get(kind), kind, scope, plain))
+  global = dict(
+    [
+      ("foreground", foreground.map(|c| string(hex(c)))),
+      ("background", theme.background_color.map(|c| string(hex(c)))),
+    ],
+  )
+  settings = List.flatten([["<array>", dict([("settings", Some(global))])], rules, ["</array>"]])
+  body = dict([("name", Some(string(name))), ("settings", Some(String.concat(settings)))])
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\">#{body}</plist>"
+}
+
+fn rule(style: Option[Style], kind: String, scope: String, plain: String) -> String {
+  color = style.and_then(|s| s.color).or(plain)
+  font_style = style.map(font_style).or("")
+  dict(
+    [
+      ("name", Some(string(kind))),
+      ("scope", Some(string(scope))),
+      (
+        "settings",
+        Some(
+          dict([("foreground", Some(string(hex(color)))), ("fontStyle", Some(string(font_style)))]),
+        ),
+      ),
+    ],
+  )
+}
+
+# The tmTheme `fontStyle`: the words for the flags that are set, separated by spaces.
+fn font_style(style: Style) -> String {
+  [("bold", style.bold), ("italic", style.italic), ("underline", style.underline)]
+    |> List.filter_map(|(word, on)| if on { Some(word) } else { None })
+    |> List.join(" ")
+}
+
+# Colours are written in lowercase.
+fn hex(color: String) -> String {
+  color.to_ascii_lowercase()
+}
+
+fn string(text: String) -> String {
+  "<string>#{xml_escape(text)}</string>"
+}
+
+fn xml_escape(text: String) -> String {
+  text.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
+}
+
+# A `<dict>` of the entries whose value is present.
+fn dict(entries: List[(String, Option[String])]) -> String {
+  parts = entries.filter_map(|(key, value)| value.map(|v| "<key>#{key}</key>#{v}"))
+  "<dict>#{String.concat(parts)}</dict>"
+}
