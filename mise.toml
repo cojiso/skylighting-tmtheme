@@ -1,0 +1,5 @@
+[tools]
+"github:emela-lang/emela" = "latest"
+
+[env]
+EMELA_JS_HOST = "bun"
