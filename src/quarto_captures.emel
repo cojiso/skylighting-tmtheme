@@ -143,7 +143,7 @@ fn kind_of_capture(capture: String) -> String {
       if parts.length() <= 1 {
         "Normal"
       } else {
-        kind_of_capture(parts.reverse().drop(1).reverse().join("."))
+        kind_of_capture(parts.take(parts.length() - 1).join("."))
       }
     }
   }

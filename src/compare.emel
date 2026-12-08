@@ -172,7 +172,12 @@ fn compare_file(dir: String, file: String, reference: Reference) {
 }
 
 fn without_final_newline(text: String) -> String {
-  if text.ends_with("\n") { text.split("\n").reverse().drop(1).reverse().join("\n") } else { text }
+  if text.ends_with("\n") {
+    lines = text.split("\n")
+    lines.take(lines.length() - 1).join("\n")
+  } else {
+    text
+  }
 }
 
 # Each character with its kind.

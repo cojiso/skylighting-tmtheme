@@ -91,7 +91,8 @@ fn compare_options(args: List[String], options: CompareOptions) -> Option[Compar
 fn default_name(path: String) -> String {
   name = Path.file_name(path).or(path)
   if name.ends_with(".theme") {
-    name.split(".theme").reverse().drop(1).reverse().join(".theme")
+    parts = name.split(".theme")
+    parts.take(parts.length() - 1).join(".theme")
   } else {
     name
   }
